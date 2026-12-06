@@ -555,6 +555,60 @@
     }
   });
 
+  document.getElementById("startLocalDbBtn").addEventListener("click", async () => {
+    const startBtn = document.getElementById("startLocalDbBtn");
+    const cmd = "/home/kevin/casa-granero-web/local_db_server/iniciar_bd_local.sh";
+    startBtn.disabled = true;
+    startBtn.textContent = "Conectando BD...";
+
+    const online = await checkLocalDb();
+    if (online) {
+      await loadProductsHybrid();
+      startBtn.disabled = false;
+      startBtn.textContent = "Iniciar BD Local";
+      alert("¡BD Local SQLite conectada y lista en http://127.0.0.1:8765!");
+      return;
+    }
+
+    // Intentar lanzar protocolo local si está registrado en Linux Mint
+    try {
+      const iframe = document.createElement("iframe");
+      iframe.style.display = "none";
+      iframe.src = "casagranero://start-db";
+      document.body.appendChild(iframe);
+      setTimeout(() => iframe.remove(), 1200);
+    } catch {}
+
+    // Esperar brevemente y volver a verificar conexión
+    await new Promise(r => setTimeout(r, 1500));
+    const retryOnline = await checkLocalDb();
+    startBtn.disabled = false;
+    startBtn.textContent = "Iniciar BD Local";
+
+    if (retryOnline) {
+      await loadProductsHybrid();
+      alert("¡BD Local SQLite iniciada y conectada!");
+      return;
+    }
+
+    // Si el navegador bloquea el arranque automático por seguridad, copiar comando al portapapeles
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(cmd);
+        copied = true;
+      }
+    } catch {}
+
+    alert(
+      "Por seguridad del navegador, las páginas web no pueden abrir procesos de Linux directamente sin un lanzador.\n\n" +
+      (copied
+        ? "✅ Se copió el comando a tu portapapeles. Pégalo en tu terminal (Ctrl+Shift+V) y luego vuelve a presionar 'Iniciar BD Local':\n\n"
+        : "Ejecuta este comando en tu terminal y luego vuelve a presionar 'Iniciar BD Local':\n\n") +
+      cmd
+    );
+  });
+
   document.getElementById("prepareGitBtn").addEventListener("click", async () => {
     await checkLocalDb();
     if (!localDbOnline) {
