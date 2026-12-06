@@ -176,6 +176,38 @@ class GraneroDBHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps({"ok": True}).encode("utf-8"))
             return
 
+        if parsed.path == "/api/prepare-git":
+            git_dir = os.path.join(PROJECT_ROOT, ".git")
+            if not os.path.exists(git_dir):
+                self._set_headers(200)
+                self.wfile.write(json.dumps({
+                    "ok": False,
+                    "message": "No se detectó repositorio Git en la carpeta del proyecto."
+                }, ensure_ascii=False).encode("utf-8"))
+                return
+            try:
+                res = subprocess.run(
+                    ["git", "pull", "--rebase", "origin", "main"],
+                    cwd=PROJECT_ROOT,
+                    capture_output=True,
+                    text=True,
+                    check=True
+                )
+                out_msg = (res.stdout or res.stderr or "").strip()
+                self._set_headers(200)
+                self.wfile.write(json.dumps({
+                    "ok": True,
+                    "message": f"Preparado con origin/main (git pull --rebase). {out_msg}".strip()
+                }, ensure_ascii=False).encode("utf-8"))
+            except subprocess.CalledProcessError as exc:
+                err_msg = (exc.stderr or exc.stdout or str(exc)).strip()
+                self._set_headers(200)
+                self.wfile.write(json.dumps({
+                    "ok": False,
+                    "message": f"No se pudo completar 'git pull --rebase origin main': {err_msg}"
+                }, ensure_ascii=False).encode("utf-8"))
+            return
+
         if parsed.path == "/api/sync-github":
             total = sync_json_from_db()
             git_dir = os.path.join(PROJECT_ROOT, ".git")

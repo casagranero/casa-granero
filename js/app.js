@@ -555,6 +555,24 @@
     }
   });
 
+  document.getElementById("prepareGitBtn").addEventListener("click", async () => {
+    await checkLocalDb();
+    if (!localDbOnline) {
+      alert("La BD local SQLite no está activa. Inicia el servidor local para ejecutar 'Preparar' (git pull --rebase origin main).");
+      return;
+    }
+    try {
+      const res = await fetch(`${LOCAL_API_URL}/api/prepare-git`, { method: "POST" });
+      const info = await res.json();
+      alert(info.message || "Preparación completada.");
+      if (info.ok) {
+        await loadProductsHybrid();
+      }
+    } catch (err) {
+      alert("Error al ejecutar Preparar: " + err);
+    }
+  });
+
   document.getElementById("syncGithubBtn").addEventListener("click", async () => {
     await checkLocalDb();
     if (localDbOnline) {
