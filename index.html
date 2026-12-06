@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casa Granero | Cereales, Semillas y Frutos Secos</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo-casa-granero.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top Announcement Bar -->
+  <div class="announcement-bar">
+    <span>🌾 <strong>ENVÍO GRATIS</strong> en pedidos mayores a $599 MXN • 10% OFF en tu primera compra con código: <strong>GRANERO10</strong></span>
+  </div>
+
+  <!-- Minimalist Sticky Header matching reference mockup -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand" aria-label="Inicio Casa Granero">
+        <img src="assets/logo-casa-granero.png" alt="Casa Granero" class="brand-logo" />
+      </a>
+
+      <nav class="main-nav">
+        <a href="#catalogo" data-filter="todos" class="nav-link active">Catálogo</a>
+        <a href="#catalogo" data-filter="cereales" class="nav-link">Cereales</a>
+        <a href="#catalogo" data-filter="semillas" class="nav-link">Semillas</a>
+        <a href="#catalogo" data-filter="frutos-secos" class="nav-link">Frutos Secos</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Buscar avena, nuez, chía..." aria-label="Buscar productos" />
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+
+        <button id="cartBtn" class="cart-btn" aria-label="Abrir Mi Canasta">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span>Mi Canasta (<span id="cartCount">0</span>)</span>
+        </button>
+
+        <!-- Small user icon ("monito") button next to cart for Admin Access -->
+        <button type="button" id="headerAdminBtn" class="admin-icon-btn" title="Acceso Administrador" aria-label="Acceso Administrador">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Admin Management Panel (hidden until AdminKpaz logs in) -->
+  <section id="adminPanel" class="admin-section hidden" aria-live="polite">
+    <div class="container">
+      <div class="admin-header">
+        <div>
+          <span class="admin-badge">Modo Administrador Activo</span>
+          <span id="dbModeBadge" class="db-mode-badge">BD Local: Verificando...</span>
+          <h2>Panel de Gestión de Productos — Casa Granero</h2>
+          <p class="admin-note">Carga fotos, precios y descuentos en tu BD local SQLite y sincroniza <code>data/catalogo.json</code> para GitHub Pages.</p>
+        </div>
+        <div class="admin-header-actions">
+          <button type="button" id="syncGithubBtn" class="btn btn-outline-dark">Sincronizar / Exportar para GitHub</button>
+          <button type="button" id="resetCatalogBtn" class="btn btn-outline-danger">Recargar JSON</button>
+          <button type="button" id="logoutAdminBtn" class="btn btn-dark">Cerrar Sesión</button>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <div class="admin-card">
+          <h3 id="adminFormTitle">Agregar Nuevo Producto</h3>
+          <form id="productAdminForm" class="admin-form">
+            <input type="hidden" id="prodId" />
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="prodName">Nombre del producto *</label>
+                <input type="text" id="prodName" required placeholder="Ej. Nuez de Castilla Mitades" />
+              </div>
+              <div class="form-group">
+                <label for="prodCategory">Categoría *</label>
+                <select id="prodCategory" required>
+                  <option value="cereales">Cereales</option>
+                  <option value="semillas">Semillas</option>
+                  <option value="frutos-secos">Frutos Secos</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="prodWeight">Presentación / Gramaje *</label>
+                <input type="text" id="prodWeight" required placeholder="Ej. 250g / 500g / 1 kg" />
+              </div>
+              <div class="form-group">
+                <label for="prodPrice">Precio Regular (MXN) *</label>
+                <input type="number" id="prodPrice" min="1" step="0.5" required placeholder="145" />
+              </div>
+              <div class="form-group">
+                <label for="prodDiscount">Descuento (%)</label>
+                <input type="number" id="prodDiscount" min="0" max="90" step="1" value="0" placeholder="0" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="prodDesc">Descripción corta *</label>
+              <textarea id="prodDesc" rows="2" required placeholder="Describe origen, beneficios o usos del producto..."></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="prodImageFile">Subir imagen desde tu laptop</label>
+                <input type="file" id="prodImageFile" accept="image/*" />
+              </div>
+              <div class="form-group">
+                <label for="prodImageUrl">O pegar URL / ruta de imagen</label>
+                <input type="text" id="prodImageUrl" placeholder="https://... o assets/producto.jpg" />
+              </div>
+            </div>
+
+            <div id="imagePreviewBox" class="image-preview-box hidden">
+              <img id="imagePreviewImg" src="" alt="Vista previa" />
+              <span>Vista previa de imagen</span>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="saveProductBtn">Guardar Producto</button>
+              <button type="button" class="btn btn-outline hidden" id="cancelEditBtn">Cancelar Edición</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h3>Inventario Actual (<span id="adminTotalCount">0</span>)</h3>
+          <div class="admin-table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Categoría</th>
+                  <th>Precio</th>
+                  <th>Desc.</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="adminProductList"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rounded Warm Sand Hero Banner matching reference image -->
+  <section class="hero-wrapper">
+    <div class="container">
+      <div class="hero-banner">
+        <div class="hero-text">
+          <h1>Cereales, Semillas y Frutos Secos</h1>
+          <p>Selección fresca y natural de cereales integrales, semillas y frutos secos a granel directos a tu mesa.</p>
+          <div class="hero-badges">
+            <span class="feature-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#6B7C38" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>
+              Sin conservadores
+            </span>
+            <span class="feature-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#8C4A27" stroke-width="2"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path></svg>
+              Compra desde 250g
+            </span>
+          </div>
+        </div>
+        <div class="hero-emblem-box">
+          <img src="assets/logo-casa-granero.png" alt="Emblema Casa Granero" class="hero-logo-large" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catalog Toolbar & Sidebar + Grid Layout matching reference image -->
+  <main id="catalogo" class="catalog-section">
+    <div class="container">
+      <!-- Top Filter Pills + View Switcher -->
+      <div class="catalog-top-bar">
+        <div class="filter-pills">
+          <button class="pill-btn active" data-filter="todos">Catálogo</button>
+          <button class="pill-btn" data-filter="cereales">Cereales</button>
+          <button class="pill-btn" data-filter="semillas">Semillas</button>
+          <button class="pill-btn" data-filter="frutos-secos">Frutos Secos</button>
+          <button class="pill-btn" data-filter="ofertas">En Oferta</button>
+        </div>
+
+        <div class="view-controls">
+          <span>Vista:</span>
+          <button type="button" id="gridViewBtn" class="view-btn active" title="Vista cuadrícula" aria-label="Vista cuadrícula">
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </button>
+          <button type="button" id="listViewBtn" class="view-btn" title="Vista lista" aria-label="Vista lista">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Storefront 2-Column Layout: Left Sidebar Filters + Right Product Cards -->
+      <div class="store-layout">
+        <aside class="filter-sidebar">
+          <div class="filter-block">
+            <div class="filter-block-title">
+              <span>Categoría</span>
+              <span>—</span>
+            </div>
+            <label class="check-label"><input type="checkbox" class="cat-check" value="cereales" /> Cereales</label>
+            <label class="check-label"><input type="checkbox" class="cat-check" value="semillas" /> Semillas</label>
+            <label class="check-label"><input type="checkbox" class="cat-check" value="frutos-secos" /> Frutos Secos</label>
+          </div>
+
+          <div class="filter-block">
+            <div class="filter-block-title">
+              <span>Estilo de Alimentación</span>
+              <span>—</span>
+            </div>
+            <label class="check-label"><input type="checkbox" id="onlyNaturalCheck" checked /> 100% Natural / Sin sal</label>
+            <label class="check-label"><input type="checkbox" id="onlyDiscountCheck" /> Con Descuento</label>
+          </div>
+
+          <div class="filter-block">
+            <div class="filter-block-title">
+              <span>Precio Máximo</span>
+              <span id="priceRangeLabel">$500</span>
+            </div>
+            <input type="range" id="priceRangeInput" min="40" max="500" step="10" value="500" class="price-slider" />
+            <div class="price-range-limits">
+              <span>$40</span>
+              <span>$500 MXN</span>
+            </div>
+          </div>
+        </aside>
+
+        <div id="productsGrid" class="products-grid"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Newsletter ("Únete al Granero") -->
+  <section id="newsletter" class="newsletter-section">
+    <div class="container newsletter-box">
+      <div class="newsletter-text">
+        <span class="hero-pill">Comunidad Saludable</span>
+        <h2>Únete al Granero y recibe 10% OFF</h2>
+        <p>Recibe recetas saludables, promociones de temporada y novedades directamente en tu correo.</p>
+      </div>
+      <form id="newsletterForm" class="newsletter-form">
+        <input type="email" id="newsletterEmail" required placeholder="Tu correo electrónico..." />
+        <button type="submit" class="btn btn-primary">Suscribirme</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="assets/logo-casa-granero.png" alt="Casa Granero" class="footer-logo" />
+          <strong>CASA GRANERO</strong>
+        </div>
+        <p>Cereales, semillas y frutos secos seleccionados con amor y frescura natural.</p>
+      </div>
+
+      <div>
+        <h4>Contacto Directo</h4>
+        <ul class="footer-links">
+          <li>WhatsApp: <a href="https://wa.me/523321993518" target="_blank" rel="noopener">33 2199 3518</a></li>
+          <li>Correo: <a href="mailto:casa.granero2670@gmail.com">casa.granero2670@gmail.com</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Síguenos en Redes</h4>
+        <ul class="footer-links">
+          <li><a href="https://www.instagram.com/casagranerooficial" target="_blank" rel="noopener">Instagram (@casagranerooficial)</a></li>
+          <li><a href="https://www.tiktok.com/@casa.granero" target="_blank" rel="noopener">TikTok (@casa.granero)</a></li>
+          <li><a href="https://www.facebook.com" target="_blank" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.youtube.com" target="_blank" rel="noopener">YouTube</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <span>© 2026 Casa Granero. Todos los derechos reservados.</span>
+      <button type="button" id="openAdminModalBtn" class="admin-access-link" title="Acceso administrativo">Acceso Administración</button>
+    </div>
+  </footer>
+
+  <!-- Cart Drawer -->
+  <div id="cartOverlay" class="overlay hidden"></div>
+  <aside id="cartDrawer" class="cart-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h3>Mi Canasta</h3>
+      <button id="closeCartBtn" class="close-btn" aria-label="Cerrar carrito">&times;</button>
+    </div>
+    <div id="cartItems" class="drawer-body"></div>
+    <div class="drawer-footer">
+      <div class="coupon-row">
+        <input type="text" id="couponInput" placeholder="Código (ej. GRANERO10)" />
+        <button type="button" id="applyCouponBtn" class="btn btn-outline-dark btn-sm">Aplicar</button>
+      </div>
+      <div class="totals">
+        <div class="total-line"><span>Subtotal:</span><span id="cartSubtotal">$0.00</span></div>
+        <div class="total-line discount-line hidden" id="discountRow"><span>Descuento:</span><span id="cartDiscount">-$0.00</span></div>
+        <div class="total-line grand-total"><span>Total:</span><span id="cartTotal">$0.00</span></div>
+      </div>
+      <button id="checkoutWhatsAppBtn" class="btn btn-primary btn-block">Pedir por WhatsApp</button>
+    </div>
+  </aside>
+
+  <!-- Admin Login Modal -->
+  <div id="adminLoginModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="adminModalTitle">Acceso Administrativo</h3>
+        <button type="button" id="closeAdminModalBtn" class="close-btn">&times;</button>
+      </div>
+      <p class="modal-desc">Ingresa tus credenciales de administrador para gestionar el catálogo de Casa Granero.</p>
+      <form id="adminLoginForm" autocomplete="off">
+        <div class="form-group">
+          <label for="adminUser">Usuario</label>
+          <input type="text" id="adminUser" required autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="form-group">
+          <label for="adminPass">Contraseña</label>
+          <div class="pass-wrapper">
+            <input type="password" id="adminPass" required autocomplete="new-password" />
+            <button type="button" id="togglePassBtn" class="toggle-pass-btn" aria-label="Mostrar contraseña">Ver</button>
+          </div>
+        </div>
+        <div id="loginAlert" class="login-alert hidden"></div>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-block">Ingresar al Panel</button>
+      </form>
+    </div>
+  </div>
+
+  <a href="https://wa.me/523321993518?text=Hola%20Casa%20Granero,%20me%20gustar%C3%ADa%20hacer%20una%20consulta." class="whatsapp-float" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp">
+    WhatsApp
+  </a>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
